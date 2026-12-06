@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kyoobaeklee.github.io/percent-calc/sitemap.xml

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퍼센트 계산기 · 증감률, 할인율, 퍼센트포인트 한 번에</title>
+<meta name="description" content="A의 몇 %, A는 B의 몇 %, 증감률, 할인가와 중복 할인, 원래 가격 역산까지 한 화면에서 바로 계산합니다. 계산 과정과 공식도 함께 보여줍니다.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/percent-calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="퍼센트 계산기 — 증감률·할인율·%p">
+<meta property="og:description" content="50% 할인 후 20% 추가 할인은 몇 % 할인? 증감률과 퍼센트포인트 차이까지 바로 계산.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/percent-calc/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>퍼센트 계산기 (증감률·할인율·퍼센트포인트)</h1>
+<p class="sub">자주 쓰는 퍼센트 계산 다섯 가지를 한 화면에 모았습니다. 숫자를 넣으면 바로 결과와 계산식이 나옵니다.</p>
+
+<section class="card" aria-label="A의 P퍼센트">
+  <h2 style="margin-top:0">1. A의 P%는 얼마?</h2>
+  <div class="row"><div><label for="a1">A (전체 값)</label><input id="a1" type="number" inputmode="decimal" value="50000"></div>
+  <div><label for="p1">P (%)</label><input id="p1" type="number" inputmode="decimal" value="20"></div></div>
+  <table id="o1"></table>
+</section>
+
+<section class="card" aria-label="비율">
+  <h2 style="margin-top:0">2. A는 B의 몇 %?</h2>
+  <div class="row"><div><label for="a2">A (부분)</label><input id="a2" type="number" inputmode="decimal" value="30"></div>
+  <div><label for="b2">B (전체)</label><input id="b2" type="number" inputmode="decimal" value="120"></div></div>
+  <table id="o2"></table>
+</section>
+
+<section class="card" aria-label="증감률">
+  <h2 style="margin-top:0">3. 증감률 (A → B 몇 % 변했나)</h2>
+  <div class="row"><div><label for="a3">이전 값 A</label><input id="a3" type="number" inputmode="decimal" value="200"></div>
+  <div><label for="b3">이후 값 B</label><input id="b3" type="number" inputmode="decimal" value="250"></div></div>
+  <p class="sub">A와 B가 둘 다 비율(%)이면 퍼센트포인트(%p) 차이도 같이 보세요.</p>
+  <table id="o3"></table>
+</section>
+
+<section class="card" aria-label="할인">
+  <h2 style="margin-top:0">4. 할인가 · 중복 할인</h2>
+  <label for="a4">정가 (원)</label><input id="a4" type="number" inputmode="decimal" value="100000">
+  <div class="row"><div><label for="p4">할인율 (%)</label><input id="p4" type="number" inputmode="decimal" value="50"></div>
+  <div><label for="q4">추가 할인 (%)</label><input id="q4" type="number" inputmode="decimal" value="20"></div></div>
+  <table id="o4"></table>
+</section>
+
+<section class="card" aria-label="원래 가격 역산">
+  <h2 style="margin-top:0">5. 할인 후 가격으로 원래 가격 찾기</h2>
+  <div class="row"><div><label for="a5">할인 후 가격 (원)</label><input id="a5" type="number" inputmode="decimal" value="27930"></div>
+  <div><label for="p5">할인율 (%)</label><input id="p5" type="number" inputmode="decimal" value="30"></div></div>
+  <table id="o5"></table>
+</section>
+
+<article>
+<a class="next" href="/savings-calc/">이자율도 퍼센트 → 예금·적금 이자 계산기 (세후)</a>
+
+<h2>퍼센트 공식 한눈에</h2>
+<table>
+<tr><th>궁금한 것</th><th>공식</th></tr>
+<tr><td>A의 P%</td><td>A × P ÷ 100</td></tr>
+<tr><td>A는 B의 몇 %</td><td>A ÷ B × 100</td></tr>
+<tr><td>증감률</td><td>(B − A) ÷ A × 100</td></tr>
+<tr><td>할인가</td><td>정가 × (1 − 할인율 ÷ 100)</td></tr>
+<tr><td>원래 가격</td><td>할인가 ÷ (1 − 할인율 ÷ 100)</td></tr>
+</table>
+<p>퍼센트(%)는 "100을 기준으로 얼마인가"를 뜻합니다. 그래서 어떤 계산이든 무엇을 100으로 놓느냐, 즉 기준값이 가장 중요합니다. 증감률은 항상 바뀌기 전 값이 기준이고, 할인율은 정가가 기준입니다. 기준이 바뀌면 같은 차이라도 퍼센트가 달라집니다.</p>
+
+<h2>증감률과 퍼센트포인트는 다릅니다</h2>
+<p>금리가 10%에서 15%로 올랐다면 "5%포인트(%p) 올랐다"가 맞고, 증감률로는 (15 − 10) ÷ 10 × 100 = 50% 오른 것입니다. 뉴스에서 지지율, 실업률, 금리처럼 원래 단위가 %인 값의 차이를 말할 때 %p를 쓰는 이유입니다. 둘을 섞어 쓰면 숫자가 열 배씩 달라 보일 수 있으니, 비율끼리 비교할 때는 위 3번 계산기의 %p 결과를 함께 보세요.</p>
+
+<h2>올랐다 내리면 원래대로 돌아올까</h2>
+<p>아닙니다. 100이 10% 오르면 110이고, 110에서 10% 내리면 99입니다. 내릴 때 기준이 110으로 커졌기 때문입니다. 반대로 200이 250이 되면 25% 상승이지만, 250이 200으로 돌아가면 20% 하락입니다. 주가나 매출을 볼 때 "25% 올랐다가 25% 내렸으니 본전"이라고 생각하면 틀립니다.</p>
+
+<h2>중복 할인은 더하면 안 됩니다</h2>
+<p>"50% 할인에 추가 20% 할인"은 70% 할인이 아닙니다. 첫 할인 뒤 남은 가격(50%)에 다시 20%를 깎으므로, 남는 비율은 0.5 × 0.8 = 0.4, 총 할인율은 60%입니다. 10만 원짜리라면 3만 원이 아니라 4만 원을 냅니다. 쿠폰과 카드 할인을 겹쳐 쓸 때도 대부분 이 방식으로 계산되지만, 할인 순서와 적용 기준(정가 기준인지 할인가 기준인지)은 판매처마다 다를 수 있으니 결제 화면을 확인하세요.</p>
+
+<h2>계산 예시</h2>
+<h3>예시 1. 5만 원의 20%는?</h3>
+<p>50,000 × 20 ÷ 100 = 10,000원입니다. 팁, 수수료, 부가세처럼 "얼마의 몇 %"를 구할 때 씁니다.</p>
+<h3>예시 2. 120명 중 30명은 몇 %?</h3>
+<p>30 ÷ 120 × 100 = 25%입니다. 시험 점수 비율, 출석률, 달성률 계산이 모두 이 공식입니다.</p>
+<h3>예시 3. 최저임금 인상률</h3>
+<p>2026년 시급 10,320원이 2027년 10,700원이 되면 (10,700 − 10,320) ÷ 10,320 × 100 = 약 3.68% 오른 것입니다. 바뀐 시급으로 월급이 얼마인지는 아래 알바 계산기에서 볼 수 있습니다.</p>
+<h3>예시 4. 30% 할인해서 27,930원이면 원래 가격은?</h3>
+<p>27,930 ÷ (1 − 0.3) = 39,900원입니다. 할인가에 1.3을 곱하면 36,309원이 나와 틀린 값이 되니 주의하세요.</p>
+
+<h2>자주 묻는 질문</h2>
+<h3>이전 값이 0이면 증감률은?</h3>
+<p>0을 기준으로는 나눌 수 없어서 증감률을 정의할 수 없습니다. 이 경우 계산기는 결과 대신 안내 문구를 보여주고, 변화량(B − A)만 비교하는 것이 맞습니다.</p>
+<h3>마이너스 값의 증감률은?</h3>
+<p>적자 −100이 −50이 되면 손실이 줄어든 것이므로 이 계산기는 기준값의 절댓값으로 나눠 +50%(개선)로 표시합니다. 회사나 기관마다 표기 방식이 다를 수 있어, 적자 비교는 "적자 축소" 같은 말과 함께 쓰는 것이 안전합니다.</p>
+<h3>소수점은 어떻게 처리하나요?</h3>
+<p>결과는 소수 둘째 자리에서 반올림합니다. 돈 계산에서 원 단위 미만이 나오면 실제 결제는 판매처의 반올림·버림 규칙을 따릅니다.</p>
+
+<div class="src">
+<b>기준과 출처</b> (확인일 2026-12-06)<br>
+· 공식은 일반 산수 정의를 따릅니다. 연도별로 바뀌는 기준이 없습니다.<br>
+· 예시 3의 시급: 2026년 10,320원, 2027년 10,700원 (<a href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19659">고용노동부 최저임금 고시</a>)<br>
+· 계산식은 node percent.js 자체검사로 예시값을 검증합니다.
+</div>
+
+<h2>다른 계산기</h2>
+<a class="next" href="/alba-calc/">2027 시급 10,700원 → 알바·주휴수당 계산기</a>
+<a class="next" href="/salary-calc/">연봉 실수령액 계산기 (2027 요율)</a>
+<a class="next" href="/pyeong-calc/">평수 계산기</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<footer>
+  이 계산기는 참고용입니다. 결제·세금처럼 돈이 오가는 계산은 해당 기관이나 판매처의 반올림 규칙을 따르세요.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/percent-calc.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="percent.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var v = function (id) { return parseFloat($(id).value); };
+var n = function (x) { return isFinite(x) ? x.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : '계산 불가'; };
+function tb(id, rows) { $(id).innerHTML = rows.map(function (x) { return '<tr' + (x[2] ? ' class="big"' : '') + '><td>' + x[0] + '</td><td>' + x[1] + '</td></tr>'; }).join(''); }
+function render() {
+  var a = v('a1'), p = v('p1'); tb('o1', [['결과', n(partOf(a, p)), 1], ['계산식', n(a) + ' × ' + n(p) + ' ÷ 100']]);
+  var x = v('a2'), y = v('b2'); tb('o2', [['결과', y ? n(ratio(x, y)) + '%' : '전체가 0이면 계산 불가', 1], ['계산식', n(x) + ' ÷ ' + n(y) + ' × 100']]);
+  var f = v('a3'), t = v('b3'), c = change(f, t);
+  tb('o3', [['증감률', f ? (c > 0 ? '+' : '') + n(c) + '%' : '이전 값이 0이면 계산 불가', 1], ['변화량', (t - f > 0 ? '+' : '') + n(t - f)], ['두 값이 %일 때', (t - f > 0 ? '+' : '') + n(pp(f, t)) + '%p']]);
+  var d = discount(v('a4'), v('p4'), v('q4') || 0);
+  tb('o4', [['내는 돈', n(d.final) + '원', 1], ['아낀 돈', n(d.saved) + '원'], ['총 할인율', n(d.totalPct) + '% (단순 합 ' + n(v('p4') + (v('q4') || 0)) + '% 아님)']]);
+  var o = original(v('a5'), v('p5'));
+  tb('o5', [['원래 가격', v('p5') < 100 ? n(o) + '원' : '할인율은 100% 미만', 1], ['할인된 금액', n(o - v('a5')) + '원']]);
+}
+document.querySelectorAll('input').forEach(function (el) { el.addEventListener('input', render); });
+render();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
